@@ -113,6 +113,12 @@ document.addEventListener('visibilitychange', () => {
   else startCamera();
 });
 
+// Alto real del encabezado, para que la cámara ocupe justo el resto de la pantalla.
+const appHeader = document.querySelector('.appHeader');
+const syncHeaderHeight = () => document.documentElement.style.setProperty('--headerH', `${appHeader.offsetHeight}px`);
+new ResizeObserver(syncHeaderHeight).observe(appHeader);
+syncHeaderHeight();
+
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
 renderProducts();
