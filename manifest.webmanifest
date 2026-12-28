@@ -1,0 +1,15 @@
+{
+  "name": "Lector de QA de Galletas",
+  "short_name": "Lector QA",
+  "description": "Detecta con la cámara si galletitas, magdalenas y masitas salen quemadas del horno.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14110f",
+  "theme_color": "#14110f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

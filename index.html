@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14110f">
+  <title>Lector de QA de Galletas</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="appHeader">
+    <div class="brand">
+      <span class="brandDot"></span>
+      <h1>Lector de QA de Galletas</h1>
+    </div>
+    <nav class="modeTabs" role="tablist">
+      <button class="modeTab isActive" data-mode="analyze" role="tab">Analizar</button>
+      <button class="modeTab" data-mode="capture" role="tab">Capturar</button>
+    </nav>
+  </header>
+
+  <main class="appMain">
+    <section class="viewer">
+      <video id="cameraVideo" playsinline muted autoplay></video>
+      <div class="guideFrame" id="guideFrame"><span></span><span></span><span></span><span></span></div>
+      <div class="flash" id="flash"></div>
+      <div class="cameraNotice" id="cameraNotice" hidden>
+        <p id="cameraNoticeText">Necesito permiso para usar la cámara.</p>
+        <button class="btn btnPrimary" id="cameraRetry">Activar cámara</button>
+      </div>
+      <div class="verdict" id="verdict" data-state="idle">
+        <span class="verdictLight"></span>
+        <div class="verdictText">
+          <strong id="verdictLabel">Sin modelo</strong>
+          <small id="verdictConfidence">Cargá un modelo para analizar</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="productBar">
+      <label class="fieldLabel" for="productSelect">Producto</label>
+      <div class="productRow">
+        <select id="productSelect" class="select"></select>
+        <button class="btn btnGhost" id="addProduct" title="Agregar producto">+</button>
+      </div>
+    </section>
+
+    <section class="panel modePanel" id="analyzePanel">
+      <div class="modelStatus" id="modelStatus">Buscando modelo…</div>
+      <ul class="bars" id="predictionBars"></ul>
+      <div class="actions">
+        <label class="btn btnGhost fileBtn">
+          Cargar modelo (3 archivos)
+          <input type="file" id="modelFiles" multiple accept=".json,.bin">
+        </label>
+        <button class="btn btnGhost" id="clearModel" hidden>Quitar modelo guardado</button>
+      </div>
+    </section>
+
+    <section class="panel modePanel" id="capturePanel" hidden>
+      <div class="stateSelector" id="stateSelector">
+        <button class="stateBtn isActive" data-state="ok">OK</button>
+        <button class="stateBtn" data-state="pasada">Pasada</button>
+        <button class="stateBtn" data-state="quemada">Quemada</button>
+      </div>
+      <button class="shutter" id="shutter" aria-label="Sacar foto"><span></span></button>
+      <table class="countTable" id="countTable"></table>
+      <div class="actions">
+        <button class="btn btnGhost" id="undoPhoto">Deshacer última</button>
+        <button class="btn btnPrimary" id="exportZip">Descargar dataset (.zip)</button>
+        <button class="btn btnDanger" id="clearPhotos">Borrar todas</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
