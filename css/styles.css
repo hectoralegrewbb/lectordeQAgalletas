@@ -209,6 +209,15 @@ body.isPieceView .guideFrame { display: none; }
 .calibrationSteps input[type="range"] { width: 100%; accent-color: var(--accent); }
 .pickRow { display: flex; flex-wrap: wrap; gap: 6px; }
 .pickRow .btn { min-height: 40px; padding: 8px 12px; }
+.pickRow .textInput { flex: 1 1 140px; min-height: 40px; padding: 8px 10px; }
+.checkList { list-style: none; display: grid; gap: 6px; }
+.checkList li { display: grid; grid-template-columns: 22px 1fr auto auto; align-items: center; gap: 8px; padding: 8px; border-radius: 10px; background: var(--surface2); }
+.checkSwatch { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--border); }
+.checkList label { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--textMuted); }
+.checkList input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+.checkList .recordDelete { width: 32px; height: 32px; }
+.checkList small { color: var(--textMuted); }
+.minInput { width: 52px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 2px 4px; color: var(--text); }
 .markerRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; }
 .reportRow { display: flex; gap: 8px; }
 .reportRow .btn { flex: none; }

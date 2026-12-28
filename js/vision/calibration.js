@@ -41,7 +41,7 @@ export function buildReference(blobs) {
 }
 
 // Color tocado en pantalla: promedio 5x5 alrededor del punto, y mínimo = 80% de lo que tiene esa pieza.
-export function buildColorCheck(segmentation, x, y) {
+export function buildColorCheck(segmentation, x, y, name) {
   const { lab, width, height, blobs } = segmentation;
   const sum = [0, 0, 0];
   let count = 0;
@@ -58,5 +58,5 @@ export function buildColorCheck(segmentation, x, y) {
   const pixel = y * width + x;
   const blob = blobs.find((candidate) => candidate.pixels.includes(pixel));
   const fraction = blob ? colorFraction(blob, lab, targetLab) : 0.3;
-  return { lab: targetLab, minPercent: Math.max(5, Math.round(fraction * 80)) };
+  return { name, lab: targetLab, minPercent: Math.max(5, Math.round(fraction * 80)), centered: false, centerTolerance: 0.2 };
 }

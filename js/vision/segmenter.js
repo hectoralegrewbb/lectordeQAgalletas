@@ -285,6 +285,7 @@ function describeBlobs(labels, peakCount, lab, width, height) {
       area: pixels.length,
       roundness: insideDisk / pixels.length,
       center: { x: centerX, y: centerY },
+      frame: { width, height },
       radius: Math.sqrt(equivalentRadius2),
       box: { x: shape.minX, y: shape.minY, width: shape.boxWidth, height: shape.boxHeight },
       // La apertura deja vacío el marco de 1 px, así que se mira un margen de 2.

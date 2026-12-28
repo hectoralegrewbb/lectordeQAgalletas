@@ -13,8 +13,8 @@ App web (PWA) para el celular que usa la cámara para decir si galletitas, magda
 6. **Vista Piezas** (en Analizar): separa cada galletita del fondo de la cinta o bandeja y le pone encima una barra de vida o un ícono (tilde verde bien, advertencia amarilla regular, cruz roja mal). Las piezas cortadas por el borde se marcan punteadas y no se cuentan. Mide:
    - **Horneado**: con el modelo entrenado, o sin modelo comparando el tono con la referencia.
    - **Forma**: tamaño, redondez y proporción contra la pieza de referencia, con tolerancia ajustable.
-   - **Cobertura y relleno**: qué parte de la pieza tiene el color elegido (solo lo que se ve desde arriba).
-   La calibración es por producto: fondo vacío (opcional), *Tomar referencia* con piezas buenas en cuadro y tocar el color de cobertura o relleno en una pieza buena.
+   - **Controles de color con nombre propio** (Cobertura, Relleno, Centro de dulce, Chips…): qué parte de la pieza tiene ese color, con mínimo editable. Cada control puede pedir además que el color esté **centrado** (marca si está corrido o desbordado). Solo mide lo que se ve desde arriba.
+   Todos los controles corren a la vez y la marca toma la peor nota. La calibración es por producto: fondo vacío (opcional), *Tomar referencia* con piezas buenas en cuadro y, para cada control, escribir el nombre y tocar ese color en una pieza buena.
 7. **Capturar con marcas y reporte**: guarda la imagen con las marcas y el conteo. *Ver reporte* arma el resumen del día elegido (totales, % bien/regular/mal, fallas por tipo, capturas y registros), listo para *Guardar como PDF*.
 
 También se puede entrenar en la web de [Teachable Machine](https://teachablemachine.withgoogle.com/train/image) con el zip del dataset (clases `ok`, `pasada` y `quemada`) y cargar el modelo exportado en Tensorflow.js.

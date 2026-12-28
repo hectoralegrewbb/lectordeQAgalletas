@@ -83,12 +83,13 @@ export function createBatchLog({ camera, getProduct, getCurrentResult }) {
     return value.toFixed(3).replace('.', ',');
   }
 
-  const pieceColumns = ['piezas', 'bien', 'regular', 'mal', 'falla_horneado', 'falla_forma', 'falla_cobertura', 'falla_relleno'];
+  // Columnas de fallas según los controles que aparezcan en los registros (Horneado, Forma, Centro de dulce…).
+  let failureNames = [];
+  const pieceColumns = () => ['piezas', 'bien', 'regular', 'mal', ...failureNames.map((name) => `falla ${name}`)];
 
   function pieceValues(pieces) {
-    if (!pieces) return pieceColumns.map(() => '');
-    return [pieces.total, pieces.bien, pieces.regular, pieces.mal,
-      ...['horneado', 'forma', 'cobertura', 'relleno'].map((name) => pieces.fallas?.[name] || 0)];
+    if (!pieces) return pieceColumns().map(() => '');
+    return [pieces.total, pieces.bien, pieces.regular, pieces.mal, ...failureNames.map((name) => pieces.fallas?.[name] || 0)];
   }
 
   async function exportCsv() {
@@ -98,7 +99,8 @@ export function createBatchLog({ camera, getProduct, getCurrentResult }) {
       return;
     }
     const classNames = [...new Set(records.flatMap((record) => Object.keys(record.probabilities || {})))];
-    const header = ['fecha', 'hora', 'producto', 'lote', 'modo', 'resultado', 'clase', 'confianza', ...classNames.map((name) => `prob_${name}`), ...pieceColumns];
+    failureNames = [...new Set(records.flatMap((record) => Object.keys(record.pieces?.fallas || {})))];
+    const header = ['fecha', 'hora', 'producto', 'lote', 'modo', 'resultado', 'clase', 'confianza', ...classNames.map((name) => `prob_${name}`), ...pieceColumns()];
     const rows = records.map((record) => {
       const date = new Date(record.createdAt);
       return [

@@ -1,6 +1,8 @@
 // Vista por pieza: separa cada galletita, la evalúa y le dibuja encima una barra de vida.
 import { segment, measureBackground } from './vision/segmenter.js';
-import { inspectPiece, levels, levelLabels, issueNames } from './vision/inspector.js';
+import { inspectPiece, levels, checkLabel } from './vision/inspector.js';
+import { labToCss } from './vision/color.js';
+import { toSlug } from './products.js';
 import { getCalibration, saveCalibration, resetCalibration, buildReference, buildColorCheck } from './vision/calibration.js';
 import { mapClassToState } from './states.js';
 import { showToast, vibrate } from './ui.js';
@@ -65,7 +67,8 @@ export function createPieceMode({ camera, getProduct, analyzeMode }) {
   const panel = document.getElementById('piecePanel');
   const summaryEl = document.getElementById('pieceSummary');
   const calibrationInfoEl = document.getElementById('calibrationInfo');
-  const pickSelect = document.getElementById('colorCheckSelect');
+  const checkNameInput = document.getElementById('checkName');
+  const checkListEl = document.getElementById('checkList');
   const shapeRange = document.getElementById('shapeTolerance');
   const shapeValue = document.getElementById('shapeToleranceValue');
   const markerSelect = document.getElementById('markerStyle');
@@ -88,7 +91,8 @@ export function createPieceMode({ camera, getProduct, analyzeMode }) {
 
   function renderCalibrationInfo() {
     const current = calibration();
-    const checks = Object.entries(current.colorChecks).map(([name, check]) => `${issueNames[name]} ≥ ${check.minPercent}%`);
+    const checks = Object.entries(current.colorChecks).map(([key, check]) => `${checkLabel(key, check)} ≥ ${check.minPercent}%${check.centered ? ' y centrado' : ''}`);
+    renderCheckList(current);
     calibrationInfoEl.textContent = [
       current.background ? 'Fondo calibrado' : 'Fondo automático (borde de la imagen)',
       current.reference ? `Pieza de referencia (${current.reference.samples} piezas)` : 'Sin pieza de referencia: no mide forma',
@@ -157,6 +161,8 @@ export function createPieceMode({ camera, getProduct, analyzeMode }) {
 
   // Dibuja marcos y barras en cualquier contexto (pantalla o captura) con la escala que corresponda.
   function drawPieces(ctx, scaleX, scaleY, unit) {
+    // Con muchas piezas en cuadro los nombres de las fallas se pisan: quedan solo las marcas y el resumen.
+    const showLabels = pieces.filter((piece) => !piece.partial).length <= 12;
     ctx.lineWidth = 2 * unit;
     ctx.font = `600 ${11 * unit}px system-ui, sans-serif`;
     ctx.textBaseline = 'bottom';
@@ -187,8 +193,8 @@ export function createPieceMode({ camera, getProduct, analyzeMode }) {
       if (markerSelect.value === 'icons') {
         const radius = Math.max(10 * unit, Math.min(18 * unit, width * 0.16));
         drawIcon(ctx, piece.level, x + width / 2, y, radius);
-        if (piece.failures.length) {
-          const text = piece.failures.map((issue) => issueNames[issue.name]).join(' · ');
+        if (showLabels && piece.failures.length) {
+          const text = piece.failures.map((issue) => issue.name).join(' · ');
           const textWidth = ctx.measureText(text).width;
           ctx.fillStyle = 'rgba(0,0,0,0.65)';
           ctx.fillRect(x + width / 2 - textWidth / 2 - 3 * unit, y - radius - 16 * unit, textWidth + 6 * unit, 13 * unit);
@@ -204,8 +210,8 @@ export function createPieceMode({ camera, getProduct, analyzeMode }) {
       ctx.fillRect(barX - unit, barY - unit, barWidth + 2 * unit, 8 * unit);
       ctx.fillStyle = color;
       ctx.fillRect(barX, barY, barWidth * piece.health, 6 * unit);
-      if (piece.failures.length) {
-        const text = piece.failures.map((issue) => issueNames[issue.name]).join(' · ');
+      if (showLabels && piece.failures.length) {
+        const text = piece.failures.map((issue) => issue.name).join(' · ');
         ctx.fillStyle = 'rgba(0,0,0,0.65)';
         ctx.fillRect(barX - unit, barY - 15 * unit, ctx.measureText(text).width + 6 * unit, 13 * unit);
         ctx.fillStyle = '#fff';
@@ -251,7 +257,7 @@ export function createPieceMode({ camera, getProduct, analyzeMode }) {
     }
     if (count.mal > lastMalCount) vibrate([120, 60, 120]);
     lastMalCount = count.mal;
-    const fallas = Object.entries(count.fallas).map(([name, total]) => `${issueNames[name]}: ${total}`).join(' · ');
+    const fallas = Object.entries(count.fallas).map(([name, total]) => `${name}: ${total}`).join(' · ');
     summaryEl.textContent = count.total ? `${count.total} piezas${fallas ? ` · fallas → ${fallas}` : ' · sin fallas'}` : 'Sin piezas en cuadro';
   }
 
@@ -300,10 +306,30 @@ export function createPieceMode({ camera, getProduct, analyzeMode }) {
     showToast(`Referencia tomada de ${reference.samples} piezas`);
   }
 
+  function renderCheckList(current) {
+    const escape = (text) => String(text).replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[char]));
+    checkListEl.innerHTML = Object.entries(current.colorChecks).map(([key, check]) => `<li data-key="${escape(key)}">
+      <span class="checkSwatch" style="background:${labToCss(check.lab)}"></span>
+      <div><strong>${escape(checkLabel(key, check))}</strong><br>
+        <small>mínimo <input type="number" class="minInput" data-action="min" min="1" max="100" value="${check.minPercent}">% de la pieza</small></div>
+      <label><input type="checkbox" data-action="centered" ${check.centered ? 'checked' : ''}>Centrado</label>
+      <button class="recordDelete" data-action="remove" aria-label="Quitar control">×</button>
+    </li>`).join('');
+  }
+
+  let pendingCheckName = '';
   function armColorPick() {
+    pendingCheckName = checkNameInput.value.trim();
+    if (!pendingCheckName) {
+      showToast('Poné un nombre para el control, por ejemplo Centro de dulce');
+      checkNameInput.focus();
+      return;
+    }
     pickArmed = true;
     overlay.classList.add('isPicking');
-    showToast(`Tocá ${pickSelect.value === 'cobertura' ? 'la cobertura' : 'el relleno'} de una pieza buena`);
+    // La cámara queda arriba de la calibración: la traemos a la vista para poder tocar el color.
+    overlay.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    showToast(`Tocá el color de "${pendingCheckName}" en una pieza buena`);
   }
 
   function pickColor(event) {
@@ -312,25 +338,36 @@ export function createPieceMode({ camera, getProduct, analyzeMode }) {
     const x = Math.round(((event.clientX - rect.left) / rect.width) * lastSegmentation.width);
     const y = Math.round(((event.clientY - rect.top) / rect.height) * lastSegmentation.height);
     const current = calibration();
-    current.colorChecks[pickSelect.value] = buildColorCheck(lastSegmentation, x, y);
+    const key = toSlug(pendingCheckName) || 'control';
+    const previous = current.colorChecks[key];
+    current.colorChecks[key] = { ...buildColorCheck(lastSegmentation, x, y, pendingCheckName), centered: Boolean(previous?.centered) };
     saveCalibration(getProduct(), current);
     pickArmed = false;
     overlay.classList.remove('isPicking');
+    checkNameInput.value = '';
     renderCalibrationInfo();
-    showToast(`${issueNames[pickSelect.value]}: mínimo ${current.colorChecks[pickSelect.value].minPercent}% de la pieza`);
+    showToast(`${pendingCheckName}: mínimo ${current.colorChecks[key].minPercent}% de la pieza`);
   }
 
-  function removeColorCheck() {
+  function onCheckListEvent(event) {
+    const action = event.target.dataset.action;
+    const key = event.target.closest('li')?.dataset.key;
+    if (!action || !key) return;
+    if (action === 'min' && event.type !== 'change') return;
+    if (action !== 'min' && event.type !== 'click') return;
     const current = calibration();
-    delete current.colorChecks[pickSelect.value];
+    if (action === 'remove') delete current.colorChecks[key];
+    if (action === 'centered') current.colorChecks[key].centered = event.target.checked;
+    if (action === 'min') current.colorChecks[key].minPercent = Math.min(100, Math.max(1, Number(event.target.value) || 1));
     saveCalibration(getProduct(), current);
     renderCalibrationInfo();
   }
+  checkListEl.addEventListener('click', onCheckListEvent);
+  checkListEl.addEventListener('change', onCheckListEvent);
 
   document.getElementById('calibrateBackground').addEventListener('click', calibrateBackground);
   document.getElementById('calibrateReference').addEventListener('click', calibrateReference);
   document.getElementById('pickColor').addEventListener('click', armColorPick);
-  document.getElementById('removeColorCheck').addEventListener('click', removeColorCheck);
   document.getElementById('resetCalibration').addEventListener('click', () => {
     if (!confirm('¿Borrar la calibración de este producto?')) return;
     resetCalibration(getProduct());

@@ -106,15 +106,16 @@
         <ol class="calibrationSteps">
           <li><span>Cinta o bandeja vacía en cuadro</span><button class="btn btnGhost" id="calibrateBackground">Calibrar fondo</button></li>
           <li><span>Piezas buenas en cuadro (forma y tono de referencia)</span><button class="btn btnGhost" id="calibrateReference">Tomar referencia</button></li>
-          <li><span>Control de color: tocá la zona en una pieza buena</span>
+          <li><span>Controles de color: poné un nombre y tocá ese color en una pieza buena</span>
             <div class="pickRow">
-              <select id="colorCheckSelect" class="select selectSmall">
-                <option value="cobertura">Cobertura</option>
-                <option value="relleno">Relleno</option>
-              </select>
+              <input id="checkName" class="textInput" type="text" list="checkSuggestions" maxlength="24" placeholder="Ej: Centro de dulce">
+              <datalist id="checkSuggestions">
+                <option value="Cobertura"></option><option value="Relleno"></option><option value="Centro de dulce"></option>
+                <option value="Chips"></option><option value="Glaseado"></option><option value="Baño de chocolate"></option>
+              </datalist>
               <button class="btn btnGhost" id="pickColor">Elegir color</button>
-              <button class="btn btnGhost" id="removeColorCheck" aria-label="Quitar control">Quitar</button>
             </div>
+            <ul class="checkList" id="checkList"></ul>
           </li>
           <li><span>Tolerancia de forma: <b id="shapeToleranceValue">20%</b></span>
             <input type="range" id="shapeTolerance" min="5" max="40" step="1" value="20"></li>
