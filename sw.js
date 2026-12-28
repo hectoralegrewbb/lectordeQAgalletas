@@ -1,5 +1,5 @@
 // Service worker: la app y las librerías quedan en caché para usarla sin internet.
-const cacheName = 'lectorQa-v5';
+const cacheName = 'lectorQa-v6';
 const appShell = [
   './', 'index.html', 'css/styles.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/app.js', 'js/camera.js', 'js/products.js', 'js/scriptLoader.js', 'js/states.js', 'js/storage.js',

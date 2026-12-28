@@ -56,6 +56,8 @@ function setMode(mode) {
   currentMode = mode;
   document.body.classList.toggle('isCapture', mode === 'capture');
   document.body.classList.toggle('isTrain', mode === 'train');
+  document.body.classList.toggle('isAnalyze', mode === 'analyze');
+  document.getElementById('controls').scrollTop = 0;
   document.querySelectorAll('.modeTab').forEach((tab) => tab.classList.toggle('isActive', tab.dataset.mode === mode));
   document.getElementById('analyzePanel').hidden = mode !== 'analyze';
   document.getElementById('recordPanel').hidden = mode !== 'analyze';

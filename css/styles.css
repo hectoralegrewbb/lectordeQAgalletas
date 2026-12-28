@@ -44,45 +44,50 @@ button, select, input { font: inherit; color: inherit; }
 .modeTab { flex: 1; border: 0; background: none; padding: 8px 10px; border-radius: 999px; font-weight: 600; font-size: 0.9rem; color: var(--textMuted); cursor: pointer; }
 .modeTab.isActive { background: var(--accent); color: #1b1208; }
 
-/* Layout: en el celular la cámara va de borde a borde y ocupa la pantalla (deja ver el comienzo del panel);
-   en tablet o con el celular horizontal, cámara fija a la izquierda y paneles a la derecha. */
-.appMain {
-  --peek: 64px;
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px;
-  padding: 0 0 calc(var(--gutter) + env(safe-area-inset-bottom));
-}
-.appMain > .panel { margin: 0 12px; }
-
+/* Layout tipo app: encabezado, cámara fija (72% del alto útil), opciones con scroll propio y menú de modos abajo.
+   Con el teléfono horizontal, tablet o PC: cámara a la izquierda y opciones a la derecha. */
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; padding-bottom: 0; }
+.appHeader { flex: none; }
+.appMain { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .viewer {
-  position: relative; width: 100%;
-  height: calc(100vh - var(--headerH, 100px) - var(--peek));
-  height: calc(100svh - var(--headerH, 100px) - var(--peek));
-  min-height: 280px;
+  position: relative; flex: 0 0 72%; min-height: 0; width: 100%;
   background: #000; overflow: hidden; container-type: size;
 }
-body.isCapture .viewer { height: calc(100vh - var(--headerH, 100px) - 330px); height: calc(100svh - var(--headerH, 100px) - 330px); }
-
-@media (min-width: 600px) and (orientation: portrait) {
-  .appMain { max-width: 760px; margin: 0 auto; padding: var(--gutter); }
-  .appMain > .panel { margin: 0; }
-  .viewer { border-radius: var(--radius); }
+.controls {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 10px;
+  padding: 10px 12px 16px;
 }
+body.isTrain .viewer { display: none; }
+body.isTrain .controls { flex: 1; }
+
+.bottomNav {
+  flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; max-width: none;
+  border-radius: 0; padding: 6px calc(8px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+  background: var(--surface); border-top: 1px solid var(--border);
+}
+.bottomNav .modeTab { display: grid; justify-items: center; gap: 2px; padding: 6px 4px; border-radius: 12px; min-height: 52px; font-size: 0.8rem; }
+.bottomNav .modeTab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Barra de producto y vista: compacta, primera cosa debajo de la cámara. */
+.toolbar { padding: 10px 12px; gap: 8px; }
+.toolbar .productRow { align-items: center; }
+.toolbar .fieldLabel { flex: none; }
+.toolbar .select { min-height: 44px; padding: 8px 10px; }
+.toolbar #addProduct { min-height: 44px; min-width: 44px; padding: 0; }
+body:not(.isAnalyze) .viewSwitch { display: none; }
+/* En Capturar el disparador va primero, al alcance del pulgar. */
+#capturePanel { order: -1; }
+/* En vista Piezas, el resumen y Capturar con marcas quedan arriba de las demás opciones. */
+body.isPieceView #analyzePanel { order: 1; }
+body.isPieceView #recordPanel { order: 2; }
 
 @media (orientation: landscape) and (min-width: 640px) {
-  .appMain {
-    grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr);
-    align-items: start; max-width: 1600px; margin: 0 auto;
-    padding: 12px calc(12px + env(safe-area-inset-right)) 12px calc(12px + env(safe-area-inset-left));
-  }
-  .appMain > .panel { margin: 0; grid-column: 2; }
-  .viewer {
-    grid-column: 1; grid-row: 1 / span 20; position: sticky; top: calc(var(--headerH, 64px) + 12px);
-    height: calc(100vh - var(--headerH, 64px) - 24px); height: calc(100svh - var(--headerH, 64px) - 24px);
-    min-height: 240px; border-radius: var(--radius);
-  }
-  body.isCapture .viewer { height: calc(100vh - var(--headerH, 64px) - 24px); height: calc(100svh - var(--headerH, 64px) - 24px); }
-  body.isTrain .appMain { grid-template-columns: minmax(0, 720px); justify-content: center; }
-  body.isTrain .appMain > .panel { grid-column: 1; }
+  .appMain { flex-direction: row; }
+  .viewer { flex: 1 1 62%; height: auto; }
+  .controls { flex: 0 0 38%; max-width: 520px; min-width: 300px; }
+  body.isTrain .controls { flex: 1; max-width: 760px; margin: 0 auto; }
 }
 .viewer video { width: 100%; height: 100%; object-fit: cover; display: block; }
 
@@ -257,7 +262,7 @@ body.isPieceView .guideFrame { display: none; }
 .reportRow .textInput { color-scheme: dark; }
 
 .toast {
-  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
+  position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom));
   transform: translate(-50%, 20px); opacity: 0;
   background: var(--surface2); border: 1px solid var(--border); border-radius: 999px;
   padding: 10px 18px; font-size: 0.9rem; pointer-events: none;

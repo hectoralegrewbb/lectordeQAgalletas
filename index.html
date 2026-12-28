@@ -16,11 +16,6 @@
       <span class="brandDot"></span>
       <h1>Lector de QA de Galletas</h1>
     </div>
-    <nav class="modeTabs" role="tablist">
-      <button class="modeTab isActive" data-mode="analyze" role="tab">Analizar</button>
-      <button class="modeTab" data-mode="capture" role="tab">Capturar</button>
-      <button class="modeTab" data-mode="train" role="tab">Entrenar</button>
-    </nav>
   </header>
 
   <main class="appMain">
@@ -45,19 +40,20 @@
       </div>
     </section>
 
-    <section class="panel" id="productBar">
-      <label class="fieldLabel" for="productSelect">Producto</label>
+    <div class="controls" id="controls">
+    <section class="panel toolbar" id="productBar">
       <div class="productRow">
+        <label class="fieldLabel" for="productSelect">Producto</label>
         <select id="productSelect" class="select"></select>
-        <button class="btn btnGhost" id="addProduct" title="Agregar producto">+</button>
+        <button class="btn btnGhost" id="addProduct" title="Agregar producto" aria-label="Agregar producto">+</button>
       </div>
-    </section>
-
-    <section class="panel modePanel" id="analyzePanel">
       <div class="viewSwitch" role="tablist" aria-label="Vista">
         <button class="viewBtn isActive" data-view="frame">Cuadro</button>
         <button class="viewBtn" data-view="pieces">Piezas</button>
       </div>
+    </section>
+
+    <section class="panel modePanel" id="analyzePanel">
       <div class="modelStatus" id="modelStatus">Buscando modelo…</div>
       <div class="recordRow">
         <input class="textInput" id="batchCode" type="text" inputmode="text" placeholder="Lote (opcional)" maxlength="30">
@@ -165,7 +161,14 @@
       <small class="trainStatus" id="trainStatus">El modelo se arma en este teléfono. La base se baja de internet la primera vez.</small>
       <button class="btn btnGhost" id="downloadModel" disabled>Descargar modelo (.zip) para el repo</button>
     </section>
+    </div>
   </main>
+
+  <nav class="modeTabs bottomNav" role="tablist" aria-label="Modo">
+    <button class="modeTab isActive" data-mode="analyze" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Analizar</button>
+    <button class="modeTab" data-mode="capture" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Capturar</button>
+    <button class="modeTab" data-mode="train" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Entrenar</button>
+  </nav>
 
   <div class="toast" id="toast" role="status"></div>
 
