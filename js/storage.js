@@ -1,6 +1,6 @@
-// IndexedDB: fotos del dataset y modelos cargados desde el dispositivo.
+// IndexedDB: fotos del dataset, modelos cargados desde el dispositivo y registro de lotes.
 const dbName = 'lectorQaGalletas';
-const dbVersion = 1;
+const dbVersion = 2;
 let dbPromise = null;
 
 function openDb() {
@@ -9,8 +9,10 @@ function openDb() {
       const request = indexedDB.open(dbName, dbVersion);
       request.onupgradeneeded = () => {
         const db = request.result;
-        db.createObjectStore('photos', { keyPath: 'id', autoIncrement: true });
-        db.createObjectStore('models', { keyPath: 'product' });
+        const existing = db.objectStoreNames;
+        if (!existing.contains('photos')) db.createObjectStore('photos', { keyPath: 'id', autoIncrement: true });
+        if (!existing.contains('models')) db.createObjectStore('models', { keyPath: 'product' });
+        if (!existing.contains('records')) db.createObjectStore('records', { keyPath: 'id', autoIncrement: true });
       };
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
@@ -40,4 +42,11 @@ export const modelStore = {
   save: (product, files) => run('models', 'readwrite', (store) => store.put({ product, files })),
   get: (product) => run('models', 'readonly', (store) => store.get(product)),
   remove: (product) => run('models', 'readwrite', (store) => store.delete(product))
+};
+
+export const recordStore = {
+  add: (record) => run('records', 'readwrite', (store) => store.add({ ...record, createdAt: Date.now() })),
+  getAll: () => run('records', 'readonly', (store) => store.getAll()),
+  remove: (id) => run('records', 'readwrite', (store) => store.delete(id)),
+  clear: () => run('records', 'readwrite', (store) => store.clear())
 };

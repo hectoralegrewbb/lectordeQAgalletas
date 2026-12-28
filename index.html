@@ -19,6 +19,7 @@
     <nav class="modeTabs" role="tablist">
       <button class="modeTab isActive" data-mode="analyze" role="tab">Analizar</button>
       <button class="modeTab" data-mode="capture" role="tab">Capturar</button>
+      <button class="modeTab" data-mode="train" role="tab">Entrenar</button>
     </nav>
   </header>
 
@@ -27,6 +28,9 @@
       <video id="cameraVideo" playsinline muted autoplay></video>
       <div class="guideFrame" id="guideFrame"><span></span><span></span><span></span><span></span></div>
       <div class="flash" id="flash"></div>
+      <button class="torchBtn" id="torchToggle" hidden aria-label="Linterna" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10v4l-3 4v12h-4V10L7 6z"/><path d="M10 14h4"/></svg>
+      </button>
       <div class="cameraNotice" id="cameraNotice" hidden>
         <p id="cameraNoticeText">Necesito permiso para usar la cámara.</p>
         <button class="btn btnPrimary" id="cameraRetry">Activar cámara</button>
@@ -50,13 +54,43 @@
 
     <section class="panel modePanel" id="analyzePanel">
       <div class="modelStatus" id="modelStatus">Buscando modelo…</div>
+      <div class="recordRow">
+        <input class="textInput" id="batchCode" type="text" inputmode="text" placeholder="Lote (opcional)" maxlength="30">
+        <button class="btn btnPrimary" id="saveRecord">Registrar lote</button>
+      </div>
       <ul class="bars" id="predictionBars"></ul>
+      <div class="autoBox">
+        <label class="switch">
+          <input type="checkbox" id="autoToggle">
+          <span class="switchTrack"></span>
+          <span>Modo soporte fijo</span>
+        </label>
+        <select id="autoInterval" class="select selectSmall" aria-label="Intervalo">
+          <option value="5">cada 5 s</option>
+          <option value="10" selected>cada 10 s</option>
+          <option value="30">cada 30 s</option>
+          <option value="60">cada 60 s</option>
+        </select>
+        <small id="autoStatus">Apagado</small>
+      </div>
       <div class="actions">
         <label class="btn btnGhost fileBtn">
           Cargar modelo (3 archivos)
           <input type="file" id="modelFiles" multiple accept=".json,.bin">
         </label>
         <button class="btn btnGhost" id="clearModel" hidden>Quitar modelo guardado</button>
+      </div>
+    </section>
+
+    <section class="panel modePanel" id="recordPanel">
+      <div class="panelHead">
+        <h2>Registro de lotes</h2>
+        <small id="recordSummary"></small>
+      </div>
+      <ul class="recordList" id="recordList"></ul>
+      <div class="actions">
+        <button class="btn btnPrimary" id="exportCsv">Exportar CSV</button>
+        <button class="btn btnDanger" id="clearRecords">Borrar registro</button>
       </div>
     </section>
 
@@ -73,6 +107,17 @@
         <button class="btn btnPrimary" id="exportZip">Descargar dataset (.zip)</button>
         <button class="btn btnDanger" id="clearPhotos">Borrar todas</button>
       </div>
+    </section>
+    <section class="panel modePanel" id="trainPanel" hidden>
+      <div class="panelHead">
+        <h2>Entrenar modelo</h2>
+        <small id="trainHint"></small>
+      </div>
+      <ul class="goalList" id="trainCounts"></ul>
+      <button class="btn btnPrimary" id="trainButton" disabled>Entrenar con estas fotos</button>
+      <div class="trainProgress"><div class="trainBar" id="trainBar"></div></div>
+      <small class="trainStatus" id="trainStatus">El modelo se arma en este teléfono. La base se baja de internet la primera vez.</small>
+      <button class="btn btnGhost" id="downloadModel" disabled>Descargar modelo (.zip) para el repo</button>
     </section>
   </main>
 

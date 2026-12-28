@@ -24,6 +24,7 @@ export function createAnalyzeMode({ camera, getProduct }) {
   let lastRun = 0;
   let lastState = 'idle';
   let loadToken = 0;
+  let currentResult = null;
 
   function setStatus(text, isReady = false) {
     statusEl.textContent = text;
@@ -57,6 +58,7 @@ export function createAnalyzeMode({ camera, getProduct }) {
   function clearModel(message) {
     if (model) model.dispose();
     model = null;
+    currentResult = null;
     barsEl.innerHTML = '';
     setStatus(message);
     setVerdict('idle', 'Sin modelo', 'Cargá un modelo para analizar');
@@ -81,10 +83,18 @@ export function createAnalyzeMode({ camera, getProduct }) {
         if (token === loadToken) useModel(loaded, 'del repo');
         return;
       }
-      if (token === loadToken) clearModel(`No hay modelo para ${product}. Cargá los 3 archivos de Teachable Machine.`);
+      if (token === loadToken) clearModel(`No hay modelo para ${product}. Entrenalo en la pestaña Entrenar o cargá los 3 archivos.`);
     } catch (error) {
       if (token === loadToken) clearModel(`No pude cargar el modelo: ${error.message}`);
     }
+  }
+
+  // Guarda los 3 archivos para el producto actual y los deja en uso (los usa también el entrenamiento).
+  async function installFiles(files, sourceText = 'guardado en el teléfono') {
+    const loaded = await loadFromFiles(files);
+    await modelStore.save(getProduct(), files);
+    clearModelBtn.hidden = false;
+    useModel(loaded, sourceText);
   }
 
   async function loadFromDevice(fileList) {
@@ -94,10 +104,7 @@ export function createAnalyzeMode({ camera, getProduct }) {
       return;
     }
     try {
-      const loaded = await loadFromFiles(files);
-      await modelStore.save(getProduct(), files);
-      clearModelBtn.hidden = false;
-      useModel(loaded, 'guardado en el teléfono');
+      await installFiles(files);
       showToast('Modelo guardado para este producto');
     } catch (error) {
       showToast(`Modelo inválido: ${error.message}`);
@@ -137,6 +144,12 @@ export function createAnalyzeMode({ camera, getProduct }) {
     const best = smoothed.indexOf(Math.max(...smoothed));
     const confidence = smoothed[best];
     const state = mapClassToState(model.labels[best]);
+    currentResult = {
+      state: confidence < confidenceThreshold ? 'dudoso' : state,
+      className: model.labels[best],
+      confidence,
+      probabilities: Object.fromEntries(model.labels.map((label, index) => [label, smoothed[index]]))
+    };
     if (confidence < confidenceThreshold) {
       setVerdict('idle', 'Dudoso', `Confianza ${(confidence * 100).toFixed(0)}%: acercá o mejorá la luz`);
     } else {
@@ -158,6 +171,8 @@ export function createAnalyzeMode({ camera, getProduct }) {
       requestAnimationFrame(tick);
     },
     stop() { running = false; },
-    loadForProduct
+    loadForProduct,
+    installFiles,
+    getCurrentResult: () => currentResult
   };
 }

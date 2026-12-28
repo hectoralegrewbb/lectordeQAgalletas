@@ -1,11 +1,10 @@
 // Modo Capturar: saca fotos etiquetadas para entrenar el modelo.
 import { photoStore } from './storage.js';
-import { bakeStates, stateLabels } from './states.js';
+import { bakeStates, stateLabels, minPerState, targetPerState } from './states.js';
 import { exportDataset } from './datasetExport.js';
 import { showToast, vibrate, flashScreen } from './ui.js';
 
 const photoSize = 512;
-const targetPerState = 200;
 
 export function createCaptureMode({ camera, getProduct, getProducts }) {
   const stateButtons = document.querySelectorAll('.stateBtn');
@@ -28,7 +27,7 @@ export function createCaptureMode({ camera, getProduct, getProducts }) {
     const header = `<tr><th>Producto</th>${bakeStates.map((state) => `<th>${stateLabels[state]}</th>`).join('')}</tr>`;
     const rows = products.map((product) => `<tr><td>${product}</td>${bakeStates.map((state) => {
       const count = counts[`${product}|${state}`] || 0;
-      const css = count >= targetPerState ? 'isEnough' : (count > 0 ? 'isLow' : '');
+      const css = count >= targetPerState ? 'isEnough' : (count >= minPerState ? 'isMin' : (count > 0 ? 'isLow' : ''));
       return `<td class="${css}">${count}</td>`;
     }).join('')}</tr>`).join('');
     countTable.innerHTML = header + rows;

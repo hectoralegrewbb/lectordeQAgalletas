@@ -40,8 +40,8 @@ button, select, input { font: inherit; color: inherit; }
 .brand h1 { font-size: 1.05rem; font-weight: 700; }
 .brandDot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); flex: none; }
 
-.modeTabs { display: flex; background: var(--surface); border-radius: 999px; padding: 3px; flex: 1 1 200px; max-width: 320px; }
-.modeTab { flex: 1; border: 0; background: none; padding: 8px 14px; border-radius: 999px; font-weight: 600; font-size: 0.9rem; color: var(--textMuted); cursor: pointer; }
+.modeTabs { display: flex; background: var(--surface); border-radius: 999px; padding: 3px; flex: 1 1 260px; max-width: 380px; }
+.modeTab { flex: 1; border: 0; background: none; padding: 8px 10px; border-radius: 999px; font-weight: 600; font-size: 0.9rem; color: var(--textMuted); cursor: pointer; }
 .modeTab.isActive { background: var(--accent); color: #1b1208; }
 
 .appMain { max-width: 560px; margin: 0 auto; padding: var(--gutter); display: grid; gap: 12px; }
@@ -89,7 +89,8 @@ body.isCapture .viewer { max-height: 46vh; }
 .verdict[data-state="quemada"] { border-color: var(--quemada); }
 .verdict[data-state="quemada"] .verdictLight { background: var(--quemada); box-shadow: 0 0 18px var(--quemada); animation: pulse 0.9s infinite alternate; }
 @keyframes pulse { to { transform: scale(1.15); } }
-body.isCapture .verdict { display: none; }
+body.isCapture .verdict, body.isTrain .verdict { display: none; }
+body.isTrain .viewer { display: none; }
 
 .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: grid; gap: 12px; }
 .panel[hidden] { display: none; }
@@ -134,7 +135,62 @@ body.isCapture .verdict { display: none; }
 .countTable th:first-child, .countTable td:first-child { text-align: left; text-transform: capitalize; }
 .countTable th { color: var(--textMuted); font-weight: 600; }
 .countTable .isLow { color: var(--quemada); }
+.countTable .isMin { color: var(--pasada); }
 .countTable .isEnough { color: var(--ok); }
+
+/* Registro de lotes */
+.recordRow { display: flex; gap: 8px; }
+.textInput { flex: 1; min-width: 0; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; min-height: 48px; }
+.recordRow .btn { flex: none; }
+.panelHead { display: grid; gap: 4px; }
+.panelHead h2 { font-size: 1rem; }
+.panelHead small { color: var(--textMuted); }
+.panelHead b { font-weight: 600; }
+.panelHead b[data-state="ok"] { color: var(--ok); }
+.panelHead b[data-state="pasada"] { color: var(--pasada); }
+.panelHead b[data-state="quemada"] { color: var(--quemada); }
+.recordList { list-style: none; display: grid; gap: 6px; max-height: 340px; overflow-y: auto; }
+.recordList li { display: grid; grid-template-columns: 48px 1fr 36px; align-items: center; gap: 10px; padding: 6px; border-radius: 10px; background: var(--surface2); border-left: 4px solid var(--border); }
+.recordList li[data-state="ok"] { border-left-color: var(--ok); }
+.recordList li[data-state="pasada"] { border-left-color: var(--pasada); }
+.recordList li[data-state="quemada"] { border-left-color: var(--quemada); }
+.recordList img, .thumbEmpty { width: 48px; height: 48px; border-radius: 6px; object-fit: cover; background: var(--border); display: block; }
+.recordList div { display: grid; min-width: 0; }
+.recordList small { color: var(--textMuted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recordDelete { width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: var(--textMuted); font-size: 1.3rem; cursor: pointer; }
+
+/* Linterna */
+.torchBtn { position: absolute; top: 12px; right: 12px; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--border); background: rgba(20, 17, 15, 0.7); display: grid; place-items: center; cursor: pointer; }
+.torchBtn[hidden] { display: none; }
+.torchBtn svg { width: 22px; height: 22px; fill: none; stroke: var(--text); stroke-width: 2; stroke-linejoin: round; }
+.torchBtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
+.torchBtn[aria-pressed="true"] svg { stroke: #1b1208; }
+
+/* Modo soporte fijo */
+.autoBox { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px; border-radius: 10px; background: var(--surface2); }
+.autoBox small { flex-basis: 100%; color: var(--textMuted); }
+.switch { display: flex; align-items: center; gap: 10px; flex: 1; font-weight: 600; cursor: pointer; }
+.switch input { position: absolute; opacity: 0; }
+.switchTrack { width: 44px; height: 26px; border-radius: 999px; background: var(--border); position: relative; transition: background 0.2s; flex: none; }
+.switchTrack::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--text); transition: transform 0.2s; }
+.switch input:checked + .switchTrack { background: var(--accent); }
+.switch input:checked + .switchTrack::after { transform: translateX(18px); }
+.switch input:focus-visible + .switchTrack { outline: 2px solid var(--accent); outline-offset: 2px; }
+.selectSmall { flex: none; min-height: 40px; padding: 8px; text-transform: none; }
+
+/* Entrenar */
+.goalList { list-style: none; display: grid; gap: 10px; }
+.goalList li { display: grid; grid-template-columns: 74px 1fr 64px; align-items: center; gap: 8px; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.goalList li span:last-child { text-align: right; }
+.goalTrack { position: relative; height: 10px; border-radius: 999px; background: var(--surface2); }
+.goalFill { height: 100%; border-radius: 999px; background: var(--quemada); transition: width 0.3s; }
+.goalList .isMin .goalFill { background: var(--pasada); }
+.goalList .isEnough .goalFill { background: var(--ok); }
+.goalTrack i { position: absolute; top: -3px; width: 2px; height: 16px; background: var(--text); opacity: 0.6; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.trainProgress { height: 8px; border-radius: 999px; background: var(--surface2); overflow: hidden; }
+.trainBar { height: 100%; width: 0; background: var(--accent); transition: width 0.2s; }
+.trainStatus { color: var(--textMuted); }
 
 .toast {
   position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));

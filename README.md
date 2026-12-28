@@ -4,9 +4,13 @@ App web (PWA) para el celular que usa la cámara para decir si galletitas, magda
 
 ## Cómo funciona
 
-1. **Capturar**: elegís producto y estado, apuntás con el cuadro guía y sacás fotos. Quedan guardadas en el teléfono. Con *Descargar dataset* bajás un `.zip` con una carpeta por producto y una subcarpeta por estado.
-2. **Entrenar** (en la PC): en [Teachable Machine](https://teachablemachine.withgoogle.com/train/image) creás un proyecto de imagen por producto, con tres clases llamadas `ok`, `pasada` y `quemada`, y subís a cada una su carpeta del zip. Entrenás y exportás en **Tensorflow.js → Download**.
-3. **Analizar**: la app carga el modelo y clasifica en vivo lo que está dentro del cuadro guía, con semáforo y porcentaje de confianza. Vibra cuando detecta quemado.
+1. **Capturar**: elegís producto y estado, apuntás con el cuadro guía y sacás fotos. Quedan guardadas en el teléfono. La tabla marca en rojo menos de 10 fotos, en amarillo de 10 a 199 y en verde desde 200. *Descargar dataset* baja un `.zip` con una carpeta por producto y una subcarpeta por estado.
+2. **Entrenar**: con 10 fotos o más en cada estado (OK, pasada, quemada) se entrena el modelo del producto en el mismo teléfono, con Teachable Machine (MobileNet v2 de base + una capa propia). La base se baja de internet la primera vez. El modelo queda guardado y en uso. *Descargar modelo* baja los 3 archivos para subirlos al repo. Lo ideal es llegar a 200 fotos por estado y volver a entrenar.
+3. **Analizar**: clasifica en vivo lo que está dentro del cuadro guía, con semáforo y porcentaje de confianza. Vibra cuando detecta quemado. Si el teléfono lo permite, aparece el botón de linterna para tener siempre la misma luz.
+4. **Registrar lote**: guarda el resultado del momento con hora, producto, código de lote (opcional) y una miniatura. El registro se exporta a CSV (separado por `;` y con coma decimal, abre directo en Excel en español).
+5. **Modo soporte fijo**: con el teléfono en un soporte a la salida del horno, registra solo cada 5, 10, 30 o 60 segundos, mantiene la pantalla encendida y avisa con sonido y vibración si detecta quemado.
+
+También se puede entrenar en la web de [Teachable Machine](https://teachablemachine.withgoogle.com/train/image) con el zip del dataset (clases `ok`, `pasada` y `quemada`) y cargar el modelo exportado en Tensorflow.js.
 
 ## Dónde va el modelo
 
@@ -35,6 +39,10 @@ js/captureMode.js     toma y cuenta de fotos
 js/analyzeMode.js     análisis en vivo y semáforo
 js/classifier.js      carga del modelo de Teachable Machine
 js/datasetExport.js   zip del dataset
+js/trainer.js         entrenamiento en el teléfono
+js/trainMode.js       pantalla Entrenar
+js/autoMode.js        modo soporte fijo
+js/batchLog.js        registro de lotes y CSV
 js/storage.js         IndexedDB (fotos y modelos)
 js/products.js        lista de productos
 js/states.js          estados y mapeo de clases

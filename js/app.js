@@ -3,6 +3,9 @@ import { createCamera } from './camera.js';
 import { getProducts, addProduct } from './products.js';
 import { createAnalyzeMode } from './analyzeMode.js';
 import { createCaptureMode } from './captureMode.js';
+import { createBatchLog } from './batchLog.js';
+import { createAutoMode } from './autoMode.js';
+import { createTrainMode } from './trainMode.js';
 import { showToast } from './ui.js';
 
 const productSelect = document.getElementById('productSelect');
@@ -13,6 +16,10 @@ const camera = createCamera(document.getElementById('cameraVideo'));
 const getProduct = () => productSelect.value;
 const analyzeMode = createAnalyzeMode({ camera, getProduct });
 const captureMode = createCaptureMode({ camera, getProduct, getProducts });
+const batchLog = createBatchLog({ camera, getProduct, getCurrentResult: analyzeMode.getCurrentResult });
+const autoMode = createAutoMode({ batchLog });
+const trainMode = createTrainMode({ getProduct, analyzeMode });
+const torchButton = document.getElementById('torchToggle');
 let currentMode = 'analyze';
 
 function renderProducts(selected) {
@@ -29,6 +36,8 @@ async function startCamera() {
   try {
     await camera.start();
     cameraNotice.hidden = true;
+    torchButton.hidden = !camera.hasTorch();
+    torchButton.setAttribute('aria-pressed', 'false');
   } catch (error) {
     cameraNoticeText.textContent = error.name === 'NotAllowedError'
       ? 'Necesito permiso para usar la cámara.'
@@ -40,18 +49,35 @@ async function startCamera() {
 function setMode(mode) {
   currentMode = mode;
   document.body.classList.toggle('isCapture', mode === 'capture');
+  document.body.classList.toggle('isTrain', mode === 'train');
   document.querySelectorAll('.modeTab').forEach((tab) => tab.classList.toggle('isActive', tab.dataset.mode === mode));
   document.getElementById('analyzePanel').hidden = mode !== 'analyze';
+  document.getElementById('recordPanel').hidden = mode !== 'analyze';
   document.getElementById('capturePanel').hidden = mode !== 'capture';
-  if (mode === 'analyze') analyzeMode.start();
-  else {
-    analyzeMode.stop();
-    captureMode.renderCounts();
+  document.getElementById('trainPanel').hidden = mode !== 'train';
+  if (mode === 'analyze') {
+    analyzeMode.start();
+    autoMode.resume();
+    batchLog.render();
+    return;
   }
+  analyzeMode.stop();
+  autoMode.pause();
+  if (mode === 'capture') captureMode.renderCounts();
+  if (mode === 'train') trainMode.render();
 }
 
 document.querySelectorAll('.modeTab').forEach((tab) => tab.addEventListener('click', () => setMode(tab.dataset.mode)));
 document.getElementById('cameraRetry').addEventListener('click', startCamera);
+torchButton.addEventListener('click', async () => {
+  const turnOn = torchButton.getAttribute('aria-pressed') !== 'true';
+  try {
+    await camera.setTorch(turnOn);
+    torchButton.setAttribute('aria-pressed', String(turnOn));
+  } catch {
+    showToast('Este teléfono no deja usar la linterna desde el navegador');
+  }
+});
 document.getElementById('addProduct').addEventListener('click', () => {
   const name = prompt('Nombre del producto nuevo');
   if (!name) return;
@@ -66,6 +92,7 @@ document.getElementById('addProduct').addEventListener('click', () => {
 productSelect.addEventListener('change', () => {
   analyzeMode.loadForProduct();
   if (currentMode === 'capture') captureMode.renderCounts();
+  if (currentMode === 'train') trainMode.render();
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) camera.stop();

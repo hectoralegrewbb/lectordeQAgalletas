@@ -19,6 +19,23 @@ export function createCamera(videoEl) {
     stream = null;
   }
 
+  function getTrack() {
+    return stream ? stream.getVideoTracks()[0] : null;
+  }
+
+  // Linterna: solo en navegadores/teléfonos que exponen "torch" (Chrome en Android, por ejemplo).
+  function hasTorch() {
+    const track = getTrack();
+    return Boolean(track?.getCapabilities?.().torch);
+  }
+
+  async function setTorch(on) {
+    const track = getTrack();
+    if (!track) return false;
+    await track.applyConstraints({ advanced: [{ torch: on }] });
+    return true;
+  }
+
   function isActive() {
     return Boolean(stream) && videoEl.videoWidth > 0;
   }
@@ -43,5 +60,5 @@ export function createCamera(videoEl) {
     return canvas;
   }
 
-  return { start, stop, isActive, grabSquare };
+  return { start, stop, isActive, grabSquare, hasTorch, setTorch };
 }
