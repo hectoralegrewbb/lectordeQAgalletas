@@ -30,11 +30,12 @@ function bakeLevel(blob, calibration, modelResult) {
 
 function shapeLevel(blob, calibration) {
   const reference = calibration.reference;
-  if (!reference) return { level: null, deviation: 0 };
+  // Referencias tomadas con la versión anterior no tienen redondez: hay que volver a tomarlas.
+  if (!reference || !reference.roundness) return { level: null, deviation: 0 };
+  // Tamaño contra la referencia y redondez (parte de la pieza dentro de su círculo equivalente).
   const deviation = Math.max(
     Math.abs(blob.area / reference.area - 1),
-    Math.max(0, (reference.circularity - blob.circularity) / reference.circularity) * 1.5,
-    Math.max(0, (blob.aspect - reference.aspect) / reference.aspect)
+    Math.max(0, (reference.roundness - blob.roundness) / reference.roundness) * 2
   );
   const tolerance = calibration.shapeTolerance;
   return { level: deviation > tolerance * 2 ? 'mal' : (deviation > tolerance ? 'regular' : 'bien'), deviation };

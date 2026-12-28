@@ -4,7 +4,7 @@ import { colorFraction } from './inspector.js';
 const keyPrefix = 'lectorQa.calibration.';
 
 function defaults() {
-  return { background: null, reference: null, colorChecks: {}, shapeTolerance: 0.15 };
+  return { background: null, reference: null, colorChecks: {}, shapeTolerance: 0.2 };
 }
 
 export function getCalibration(product) {
@@ -34,8 +34,7 @@ export function buildReference(blobs) {
   if (!whole.length) return null;
   return {
     area: median(whole.map((blob) => blob.area)),
-    circularity: median(whole.map((blob) => blob.circularity)),
-    aspect: median(whole.map((blob) => blob.aspect)),
+    roundness: median(whole.map((blob) => blob.roundness)),
     lightness: median(whole.map((blob) => blob.meanLab[0])),
     samples: whole.length
   };

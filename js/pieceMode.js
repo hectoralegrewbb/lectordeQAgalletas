@@ -5,7 +5,7 @@ import { getCalibration, saveCalibration, resetCalibration, buildReference, buil
 import { mapClassToState } from './states.js';
 import { showToast, vibrate } from './ui.js';
 
-const analysisSide = 200;
+const analysisSide = 320;
 const cropSourceSide = 720;
 const intervalMs = 300;
 const maxClassified = 12;
@@ -82,6 +82,7 @@ export function createPieceMode({ camera, getProduct, analyzeMode }) {
   let pickArmed = false;
   let lastSegmentation = null;
   let pieces = [];
+  let bakeCache = [];
 
   const calibration = () => getCalibration(getProduct());
 
@@ -115,23 +116,36 @@ export function createPieceMode({ camera, getProduct, analyzeMode }) {
     busy = true;
     try {
       camera.grabVisible(analysisSide, smallCanvas);
+      const current = calibration();
+      const radiusHint = current.reference ? Math.sqrt(current.reference.area / Math.PI) : 0;
       const segmentation = segment(
         smallCanvas.getContext('2d').getImageData(0, 0, smallCanvas.width, smallCanvas.height),
-        calibration().background
+        current.background,
+        radiusHint
       );
       if (analyzeMode.getModel()) camera.grabVisible(cropSourceSide, bigCanvas);
-      const current = calibration();
       const evaluated = [];
+      const nextCache = [];
+      const reuseDistance = (segmentation.radius * 0.6) ** 2;
       let classified = 0;
       for (const blob of segmentation.blobs) {
         if (blob.touchesBorder) {
           evaluated.push({ box: blob.box, partial: true });
           continue;
         }
-        const modelResult = classified < maxClassified ? await classify(blob, segmentation) : null;
-        if (modelResult) classified += 1;
-        evaluated.push({ box: blob.box, partial: false, ...inspectPiece(blob, segmentation.lab, current, modelResult) });
+        // Con muchas piezas se clasifican hasta 12 por vuelta; las demás reusan el resultado de la vuelta anterior.
+        const centerX = blob.box.x + blob.box.width / 2;
+        const centerY = blob.box.y + blob.box.height / 2;
+        const cached = bakeCache.find((entry) => (entry.x - centerX) ** 2 + (entry.y - centerY) ** 2 <= reuseDistance);
+        let modelResult = cached ? cached.result : null;
+        if (!modelResult && classified < maxClassified) {
+          modelResult = await classify(blob, segmentation);
+          if (modelResult) classified += 1;
+        }
+        if (modelResult) nextCache.push({ x: centerX, y: centerY, result: modelResult });
+        evaluated.push({ box: blob.box, center: blob.center, radius: blob.radius, partial: false, ...inspectPiece(blob, segmentation.lab, current, modelResult) });
       }
+      bakeCache = nextCache;
       lastSegmentation = segmentation;
       pieces = evaluated;
       draw();
@@ -147,10 +161,16 @@ export function createPieceMode({ camera, getProduct, analyzeMode }) {
     ctx.font = `600 ${11 * unit}px system-ui, sans-serif`;
     ctx.textBaseline = 'bottom';
     pieces.forEach((piece) => {
-      const x = piece.box.x * scaleX;
-      const y = piece.box.y * scaleY;
-      const width = piece.box.width * scaleX;
-      const height = piece.box.height * scaleY;
+      let x = piece.box.x * scaleX;
+      let y = piece.box.y * scaleY;
+      let width = piece.box.width * scaleX;
+      let height = piece.box.height * scaleY;
+      if (!piece.partial) {
+        x = (piece.center.x - piece.radius) * scaleX;
+        y = (piece.center.y - piece.radius) * scaleY;
+        width = piece.radius * 2 * scaleX;
+        height = piece.radius * 2 * scaleY;
+      }
       if (piece.partial) {
         ctx.setLineDash([4 * unit, 4 * unit]);
         ctx.strokeStyle = 'rgba(255,255,255,0.35)';
@@ -160,7 +180,10 @@ export function createPieceMode({ camera, getProduct, analyzeMode }) {
       }
       const color = levelColors[piece.level];
       ctx.strokeStyle = color;
-      ctx.strokeRect(x, y, width, height);
+      // Círculo de la misma área que la pieza: se lee mejor que un rectángulo cuando van pegadas.
+      ctx.beginPath();
+      ctx.ellipse(piece.center.x * scaleX, piece.center.y * scaleY, piece.radius * scaleX, piece.radius * scaleY, 0, 0, Math.PI * 2);
+      ctx.stroke();
       if (markerSelect.value === 'icons') {
         const radius = Math.max(10 * unit, Math.min(18 * unit, width * 0.16));
         drawIcon(ctx, piece.level, x + width / 2, y, radius);
@@ -337,6 +360,7 @@ export function createPieceMode({ camera, getProduct, analyzeMode }) {
       if (value) renderCalibrationInfo();
       else {
         pieces = [];
+        bakeCache = [];
         lastSegmentation = null;
         context.clearRect(0, 0, overlay.width, overlay.height);
       }
