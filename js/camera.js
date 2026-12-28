@@ -51,6 +51,24 @@ export function createCamera(videoEl) {
     return { x: (videoWidth - side) / 2, y: (videoHeight - side) / 2, side };
   }
 
+  // Todo lo que se ve en pantalla (sin la parte recortada por object-fit: cover), con el lado mayor = maxSide.
+  function grabVisible(maxSide, targetCanvas) {
+    const videoWidth = videoEl.videoWidth;
+    const videoHeight = videoEl.videoHeight;
+    const scale = Math.max(videoEl.clientWidth / videoWidth, videoEl.clientHeight / videoHeight);
+    const sourceWidth = videoEl.clientWidth / scale;
+    const sourceHeight = videoEl.clientHeight / scale;
+    const factor = maxSide / Math.max(sourceWidth, sourceHeight);
+    const canvas = targetCanvas || document.createElement('canvas');
+    canvas.width = Math.round(sourceWidth * factor);
+    canvas.height = Math.round(sourceHeight * factor);
+    canvas.getContext('2d', { willReadFrequently: true }).drawImage(
+      videoEl, (videoWidth - sourceWidth) / 2, (videoHeight - sourceHeight) / 2, sourceWidth, sourceHeight,
+      0, 0, canvas.width, canvas.height
+    );
+    return canvas;
+  }
+
   function grabSquare(size, targetCanvas) {
     const canvas = targetCanvas || document.createElement('canvas');
     canvas.width = size;
@@ -60,5 +78,5 @@ export function createCamera(videoEl) {
     return canvas;
   }
 
-  return { start, stop, isActive, grabSquare, hasTorch, setTorch };
+  return { start, stop, isActive, grabSquare, grabVisible, hasTorch, setTorch };
 }

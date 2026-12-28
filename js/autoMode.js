@@ -44,7 +44,7 @@ export function createAutoMode({ batchLog }) {
     if (result.state === 'quemada') {
       beep();
       vibrate([200, 100, 200, 100, 200]);
-      showToast('¡Quemada detectada!');
+      showToast(result.pieces ? `¡${result.pieces.mal} piezas mal!` : '¡Quemada detectada!');
     }
   }
 

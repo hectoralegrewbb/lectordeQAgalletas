@@ -44,7 +44,7 @@ button, select, input { font: inherit; color: inherit; }
 .modeTab { flex: 1; border: 0; background: none; padding: 8px 10px; border-radius: 999px; font-weight: 600; font-size: 0.9rem; color: var(--textMuted); cursor: pointer; }
 .modeTab.isActive { background: var(--accent); color: #1b1208; }
 
-.appMain { max-width: 560px; margin: 0 auto; padding: var(--gutter); display: grid; gap: 12px; }
+.appMain { max-width: 560px; margin: 0 auto; padding: var(--gutter); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 
 .viewer {
   position: relative; aspect-ratio: 3 / 4; max-height: 62vh; width: 100%;
@@ -92,7 +92,7 @@ body.isCapture .viewer { max-height: 46vh; }
 body.isCapture .verdict, body.isTrain .verdict { display: none; }
 body.isTrain .viewer { display: none; }
 
-.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: grid; gap: 12px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .panel[hidden] { display: none; }
 .fieldLabel { font-size: 0.8rem; color: var(--textMuted); text-transform: uppercase; letter-spacing: 0.08em; }
 .productRow { display: flex; gap: 8px; }
@@ -191,6 +191,28 @@ body.isTrain .viewer { display: none; }
 .trainProgress { height: 8px; border-radius: 999px; background: var(--surface2); overflow: hidden; }
 .trainBar { height: 100%; width: 0; background: var(--accent); transition: width 0.2s; }
 .trainStatus { color: var(--textMuted); }
+
+/* Vista por pieza */
+.pieceOverlay { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.pieceOverlay[hidden] { display: none; }
+.pieceOverlay.isPicking { cursor: crosshair; outline: 3px dashed var(--accent); outline-offset: -3px; }
+body.isPieceView .guideFrame { display: none; }
+.viewSwitch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 12px; background: var(--surface2); }
+.viewBtn { border: 0; border-radius: 9px; min-height: 40px; background: none; font-weight: 600; color: var(--textMuted); cursor: pointer; }
+.viewBtn.isActive { background: var(--bg); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
+.calibration { border-top: 1px solid var(--border); padding-top: 10px; display: grid; gap: 10px; }
+.calibration summary { font-weight: 600; cursor: pointer; min-height: 32px; }
+.calibration > small { display: block; color: var(--textMuted); margin-bottom: 8px; }
+.calibrationSteps { display: grid; gap: 10px; padding-left: 20px; margin-bottom: 10px; }
+.calibrationSteps li { display: grid; gap: 6px; }
+.calibrationSteps span { font-size: 0.9rem; }
+.calibrationSteps input[type="range"] { width: 100%; accent-color: var(--accent); }
+.pickRow { display: flex; flex-wrap: wrap; gap: 6px; }
+.pickRow .btn { min-height: 40px; padding: 8px 12px; }
+.markerRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; }
+.reportRow { display: flex; gap: 8px; }
+.reportRow .btn { flex: none; }
+.reportRow .textInput { color-scheme: dark; }
 
 .toast {
   position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));

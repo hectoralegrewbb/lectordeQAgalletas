@@ -25,6 +25,7 @@ export function createAnalyzeMode({ camera, getProduct }) {
   let lastState = 'idle';
   let loadToken = 0;
   let currentResult = null;
+  let paused = false;
 
   function setStatus(text, isReady = false) {
     statusEl.textContent = text;
@@ -119,7 +120,7 @@ export function createAnalyzeMode({ camera, getProduct }) {
 
   async function tick(time) {
     if (!running) return;
-    if (model && camera.isActive() && time - lastRun >= intervalMs) {
+    if (model && !paused && camera.isActive() && time - lastRun >= intervalMs) {
       lastRun = time;
       try {
         const predictions = await model.predict(camera.grabSquare(inputSize, frameCanvas));
@@ -171,6 +172,13 @@ export function createAnalyzeMode({ camera, getProduct }) {
       requestAnimationFrame(tick);
     },
     stop() { running = false; },
+    // La vista por pieza usa el mismo modelo y el mismo cartel, pero con su propio ciclo.
+    setPaused(value) {
+      paused = value;
+      if (!value && model) setVerdict('idle', 'Apuntá al producto', 'Dentro del cuadro');
+    },
+    getModel: () => model,
+    setVerdict,
     loadForProduct,
     installFiles,
     getCurrentResult: () => currentResult

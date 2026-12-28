@@ -37,14 +37,15 @@ export function createBatchLog({ camera, getProduct, getCurrentResult }) {
       if (url) thumbUrls.push(url);
       return `<li data-state="${record.state}">
         ${url ? `<img src="${url}" alt="">` : '<span class="thumbEmpty"></span>'}
-        <div><strong>${stateLabels[record.state] || record.state} · ${(record.confidence * 100).toFixed(0)}%</strong>
+        <div><strong>${record.label || `${stateLabels[record.state] || record.state} · ${(record.confidence * 100).toFixed(0)}%`}</strong>
         <small>${capitalize(record.product)}${record.batch ? ` · lote ${record.batch}` : ''}${record.mode === 'auto' ? ' · auto' : ''} · ${formatTime(record.createdAt)}</small></div>
         <button class="recordDelete" data-id="${record.id}" aria-label="Borrar registro">×</button></li>`;
     }).join('');
   }
 
   // auto = true viene del modo soporte fijo: sin flash ni aviso por cada registro.
-  async function saveCurrent({ auto = false } = {}) {
+  // quiet = true viene de la captura con marcas, que ya avisa por su cuenta.
+  async function saveCurrent({ auto = false, quiet = false } = {}) {
     const result = getCurrentResult();
     if (!result) {
       if (!auto) showToast('Primero cargá un modelo y apuntá al producto');
@@ -59,9 +60,11 @@ export function createBatchLog({ camera, getProduct, getCurrentResult }) {
       confidence: result.confidence,
       probabilities: result.probabilities,
       mode: auto ? 'auto' : 'manual',
+      label: result.label || '',
+      pieces: result.pieces || null,
       thumb
     });
-    if (!auto) {
+    if (!auto && !quiet) {
       flashScreen();
       vibrate(result.state === 'quemada' ? [80, 40, 80] : 30);
       showToast(`Registrado: ${stateLabels[result.state] || result.state}`);
@@ -80,6 +83,14 @@ export function createBatchLog({ camera, getProduct, getCurrentResult }) {
     return value.toFixed(3).replace('.', ',');
   }
 
+  const pieceColumns = ['piezas', 'bien', 'regular', 'mal', 'falla_horneado', 'falla_forma', 'falla_cobertura', 'falla_relleno'];
+
+  function pieceValues(pieces) {
+    if (!pieces) return pieceColumns.map(() => '');
+    return [pieces.total, pieces.bien, pieces.regular, pieces.mal,
+      ...['horneado', 'forma', 'cobertura', 'relleno'].map((name) => pieces.fallas?.[name] || 0)];
+  }
+
   async function exportCsv() {
     const records = await recordStore.getAll();
     if (!records.length) {
@@ -87,13 +98,14 @@ export function createBatchLog({ camera, getProduct, getCurrentResult }) {
       return;
     }
     const classNames = [...new Set(records.flatMap((record) => Object.keys(record.probabilities || {})))];
-    const header = ['fecha', 'hora', 'producto', 'lote', 'modo', 'resultado', 'clase', 'confianza', ...classNames.map((name) => `prob_${name}`)];
+    const header = ['fecha', 'hora', 'producto', 'lote', 'modo', 'resultado', 'clase', 'confianza', ...classNames.map((name) => `prob_${name}`), ...pieceColumns];
     const rows = records.map((record) => {
       const date = new Date(record.createdAt);
       return [
         date.toLocaleDateString('es-AR'), date.toLocaleTimeString('es-AR', { hour12: false }), record.product, record.batch, record.mode || 'manual',
-        stateLabels[record.state] || record.state, record.className, decimal(record.confidence),
-        ...classNames.map((name) => decimal(record.probabilities?.[name] ?? 0))
+        record.label || stateLabels[record.state] || record.state, record.className, decimal(record.confidence),
+        ...classNames.map((name) => decimal(record.probabilities?.[name] ?? 0)),
+        ...pieceValues(record.pieces)
       ].map(csvCell).join(';');
     });
     // BOM + ; para que Excel en español lo abra directo con tildes y columnas.

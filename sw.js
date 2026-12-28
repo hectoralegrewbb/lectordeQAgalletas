@@ -1,9 +1,10 @@
 // Service worker: la app y las librerías quedan en caché para usarla sin internet.
-const cacheName = 'lectorQa-v3';
+const cacheName = 'lectorQa-v4';
 const appShell = [
   './', 'index.html', 'css/styles.css', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/app.js', 'js/camera.js', 'js/products.js', 'js/scriptLoader.js', 'js/states.js', 'js/storage.js',
-  'js/ui.js', 'js/classifier.js', 'js/analyzeMode.js', 'js/captureMode.js', 'js/datasetExport.js', 'js/batchLog.js', 'js/autoMode.js', 'js/trainer.js', 'js/trainMode.js',
+  'js/ui.js', 'js/classifier.js', 'js/analyzeMode.js', 'js/captureMode.js', 'js/datasetExport.js', 'js/batchLog.js', 'js/autoMode.js', 'js/trainer.js', 'js/trainMode.js', 'js/pieceMode.js', 'js/report.js',
+  'js/vision/color.js', 'js/vision/segmenter.js', 'js/vision/inspector.js', 'js/vision/calibration.js',
   'lib/tf.min.js', 'lib/teachablemachine-image.min.js', 'lib/jszip.min.js'
 ];
 

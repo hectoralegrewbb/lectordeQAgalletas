@@ -6,6 +6,8 @@ import { createCaptureMode } from './captureMode.js';
 import { createBatchLog } from './batchLog.js';
 import { createAutoMode } from './autoMode.js';
 import { createTrainMode } from './trainMode.js';
+import { createPieceMode } from './pieceMode.js';
+import { createReport } from './report.js';
 import { showToast } from './ui.js';
 
 const productSelect = document.getElementById('productSelect');
@@ -16,7 +18,11 @@ const camera = createCamera(document.getElementById('cameraVideo'));
 const getProduct = () => productSelect.value;
 const analyzeMode = createAnalyzeMode({ camera, getProduct });
 const captureMode = createCaptureMode({ camera, getProduct, getProducts });
-const batchLog = createBatchLog({ camera, getProduct, getCurrentResult: analyzeMode.getCurrentResult });
+const pieceMode = createPieceMode({ camera, getProduct, analyzeMode });
+const getCurrentResult = () => (pieceMode.isActive() ? pieceMode.getResult() : analyzeMode.getCurrentResult());
+const batchLog = createBatchLog({ camera, getProduct, getCurrentResult });
+createReport({ pieceMode, batchLog, getProduct });
+let pieceViewWanted = false;
 const autoMode = createAutoMode({ batchLog });
 const trainMode = createTrainMode({ getProduct, analyzeMode });
 const torchButton = document.getElementById('torchToggle');
@@ -57,11 +63,13 @@ function setMode(mode) {
   document.getElementById('trainPanel').hidden = mode !== 'train';
   if (mode === 'analyze') {
     analyzeMode.start();
+    pieceMode.setActive(pieceViewWanted);
     autoMode.resume();
     batchLog.render();
     return;
   }
   analyzeMode.stop();
+  pieceMode.setActive(false);
   autoMode.pause();
   if (mode === 'capture') captureMode.renderCounts();
   if (mode === 'train') trainMode.render();
@@ -69,6 +77,11 @@ function setMode(mode) {
 
 document.querySelectorAll('.modeTab').forEach((tab) => tab.addEventListener('click', () => setMode(tab.dataset.mode)));
 document.getElementById('cameraRetry').addEventListener('click', startCamera);
+document.querySelectorAll('.viewBtn').forEach((button) => button.addEventListener('click', () => {
+  pieceViewWanted = button.dataset.view === 'pieces';
+  document.querySelectorAll('.viewBtn').forEach((other) => other.classList.toggle('isActive', other === button));
+  pieceMode.setActive(pieceViewWanted);
+}));
 torchButton.addEventListener('click', async () => {
   const turnOn = torchButton.getAttribute('aria-pressed') !== 'true';
   try {
@@ -93,6 +106,7 @@ productSelect.addEventListener('change', () => {
   analyzeMode.loadForProduct();
   if (currentMode === 'capture') captureMode.renderCounts();
   if (currentMode === 'train') trainMode.render();
+  pieceMode.refresh();
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) camera.stop();

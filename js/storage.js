@@ -1,6 +1,6 @@
 // IndexedDB: fotos del dataset, modelos cargados desde el dispositivo y registro de lotes.
 const dbName = 'lectorQaGalletas';
-const dbVersion = 2;
+const dbVersion = 3;
 let dbPromise = null;
 
 function openDb() {
@@ -13,6 +13,7 @@ function openDb() {
         if (!existing.contains('photos')) db.createObjectStore('photos', { keyPath: 'id', autoIncrement: true });
         if (!existing.contains('models')) db.createObjectStore('models', { keyPath: 'product' });
         if (!existing.contains('records')) db.createObjectStore('records', { keyPath: 'id', autoIncrement: true });
+        if (!existing.contains('captures')) db.createObjectStore('captures', { keyPath: 'id', autoIncrement: true });
       };
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
@@ -49,4 +50,10 @@ export const recordStore = {
   getAll: () => run('records', 'readonly', (store) => store.getAll()),
   remove: (id) => run('records', 'readwrite', (store) => store.delete(id)),
   clear: () => run('records', 'readwrite', (store) => store.clear())
+};
+
+export const captureStore = {
+  add: (capture) => run('captures', 'readwrite', (store) => store.add({ ...capture, createdAt: Date.now() })),
+  getAll: () => run('captures', 'readonly', (store) => store.getAll()),
+  clear: () => run('captures', 'readwrite', (store) => store.clear())
 };
